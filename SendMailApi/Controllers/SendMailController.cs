@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using MySqlX.XDevAPI.Common;
 using SendMailApi.Models.Dtos;
 using SendMailApi.Services.Interfaces;
 
@@ -9,18 +9,18 @@ namespace SendMailApi.Controllers
     [ApiController]
     public class SendMailController : ControllerBase
     {
-        private readonly ISend send;
+        private readonly ISend _send;
 
         public SendMailController(ISend send)
         {
-            this.send = send;
+            _send = send;
         }
 
         [HttpPost]
-        public IActionResult SendMail([FromBody] SendMailDto sendMailDto)
+        public async Task<IActionResult> SendMail([FromBody] SendMailDto sendMailDto)
         {
-            send.SendEmail(sendMailDto);
-            return StatusCode(201, new { message = "Mail sent successfully" });
+            await _send.SendEmail(sendMailDto);
+            return StatusCode(201, new { message = "Email sikeresen elkuldve: ",result=sendMailDto });
         }
     }
 }

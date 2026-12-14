@@ -1,5 +1,7 @@
-﻿using MailKit;
+﻿using MailKit.Net.Smtp;
+using MailKit.Security;
 using MimeKit;
+using SendMailApi.Models;
 using SendMailApi.Models.Dtos;
 using SendMailApi.Services.Interfaces;
 
@@ -8,18 +10,15 @@ namespace SendMailApi.Services
     public class Send : ISend
     {
         private readonly IConfiguration _configuration;
+        private readonly SendmailContext _context;
 
-        public Send(IConfiguration configuration)
+        public Send(IConfiguration configuration, SendmailContext context)
         {
             _configuration = configuration;
+            _context = context;
         }
 
-        public Task<object> SaveEmail(SendMailDto mailDto)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void SendEmail(SendMailDto mailDto)
+        public async Task SendEmail(SendMailDto mailDto)
         {
             var email = new MimeMessage();
 
@@ -27,14 +26,22 @@ namespace SendMailApi.Services
             email.To.Add(MailboxAddress.Parse(mailDto.To));
             email.Subject = mailDto.Subject;
             email.Body = new TextPart(MimeKit.Text.TextFormat.Html) { Text = mailDto.Body };
-            
-            using var smtp = new MailKit.Net.Smtp.SmtpClient();
-            smtp.Connect(_configuration.GetSection("EmailSettings:EmailHost").Value!, 587, MailKit.Security.SecureSocketOptions.StartTls);
-            smtp.Authenticate(_configuration.GetSection("EmailSettings:EmailUsername").Value!, _configuration.GetSection("EmailSettings:EmailPassword").Value!);
-            smtp.Send(email);
-            smtp.Disconnect(true);
-        }
 
-        
+            using var smtp = new SmtpClient();
+            await smtp.ConnectAsync(_configuration.GetSection("EmailSettings:EmailHost").Value!, 587, SecureSocketOptions.StartTls);
+            await smtp.AuthenticateAsync(_configuration.GetSection("EmailSettings:EmailUsername").Value!, _configuration.GetSection("EmailSettings:EmailPassword").Value!);
+            await smtp.SendAsync(new MailKit.SendRequest(email));
+            await smtp.DisconnectAsync(true);
+
+            _context.Emails.Add(new Email
+            {
+                Id = Guid.NewGuid(),
+                To = mailDto.To,
+                Subject = mailDto.Subject,
+                Body = mailDto.Body,
+                RegTime = DateTime.Now
+            });
+            await _context.SaveChangesAsync();
+        }
     }
 }

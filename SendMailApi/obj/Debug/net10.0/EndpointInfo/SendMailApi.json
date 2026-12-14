@@ -49,6 +49,11 @@
   "components": {
     "schemas": {
       "SendMailDto": {
+        "required": [
+          "to",
+          "subject",
+          "body"
+        ],
         "type": "object",
         "properties": {
           "to": {

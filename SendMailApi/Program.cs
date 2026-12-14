@@ -1,4 +1,7 @@
 
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.EntityFrameworkCore;
+using MySql.Data.MySqlClient;
 using Scalar.AspNetCore;
 
 namespace SendMailApi
@@ -9,6 +12,20 @@ namespace SendMailApi
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            var connectionString = builder.Configuration.GetConnectionString("Mysql");
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    "Database connection string 'ConnectionStrings:Mysql' is missing.");
+            }
+
+            var mysqlConnectionString = new MySqlConnectionStringBuilder(connectionString)
+            {
+                Database = "Sendmail"
+            }.ConnectionString;
+
+            builder.Services.AddDbContext<Models.SendmailContext>(options =>
+                options.UseMySQL(mysqlConnectionString));
             builder.Services.AddScoped<Services.Interfaces.ISend, Services.Send>();
             // Add services to the container.
 
