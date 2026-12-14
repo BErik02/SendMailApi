@@ -9,6 +9,7 @@ namespace SendMailApi
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddScoped<Services.Interfaces.ISend, Services.Send>();
             // Add services to the container.
 
             builder.Services.AddControllers();

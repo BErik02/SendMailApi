@@ -1,0 +1,18 @@
+[
+  {
+    "ContainingType": "SendMailApi.Controllers.SendMailController",
+    "Method": "SendMail",
+    "RelativePath": "mail",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "sendMailDto",
+        "Type": "SendMailApi.Models.Dtos.SendMailDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

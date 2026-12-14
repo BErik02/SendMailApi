@@ -14,6 +14,11 @@ namespace SendMailApi.Services
             _configuration = configuration;
         }
 
+        public Task<object> SaveEmail(SendMailDto mailDto)
+        {
+            throw new NotImplementedException();
+        }
+
         public void SendEmail(SendMailDto mailDto)
         {
             var email = new MimeMessage();
@@ -29,5 +34,7 @@ namespace SendMailApi.Services
             smtp.Send(email);
             smtp.Disconnect(true);
         }
+
+        
     }
 }
